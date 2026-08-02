@@ -1,0 +1,83 @@
+{% extends "core/base.html" %}
+{% block title %}Test Requests — PathTrack & Predict{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+  <div>
+    <h1 style="margin-bottom:2px;">Incoming Test Requests</h1>
+    <p style="color:#888;font-size:13px;margin:0;">Submitted from the public "Request a Lab Test" form — no account needed on their end.</p>
+  </div>
+</div>
+
+{% if messages %}
+  {% for message in messages %}
+    <div class="card" style="border-left:4px solid var(--teal-light);">{{ message }}</div>
+  {% endfor %}
+{% endif %}
+
+<div class="card">
+  <form method="get" style="display:flex;gap:12px;align-items:flex-end;">
+    <div>
+      <label>Status</label>
+      <select name="status" class="field-input" style="width:auto;">
+        <option value="">All</option>
+        {% for value, label in status_choices %}
+          <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit">Filter</button>
+    {% if selected_status %}<a href="{% url 'test-request-list' %}" style="font-size:13px;color:#888;">Clear</a>{% endif %}
+  </form>
+</div>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Submitted</th>
+        <th>Name</th>
+        <th>Phone</th>
+        <th>Test(s) Needed</th>
+        <th>Referred By</th>
+        <th>Status</th>
+        <th style="text-align:right;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for tr in requests %}
+        <tr>
+          <td style="font-size:12px;color:#777;white-space:nowrap;">{{ tr.created_at|date:"d M Y, H:i" }}</td>
+          <td><strong>{{ tr.full_name }}</strong>{% if tr.age %}<div style="font-size:12px;color:#999;">Age {{ tr.age }}{% if tr.gender %}, {{ tr.get_gender_display }}{% endif %}</div>{% endif %}</td>
+          <td>{{ tr.phone_number }}{% if tr.email %}<div style="font-size:12px;color:#999;">{{ tr.email }}</div>{% endif %}</td>
+          <td style="max-width:220px;">{{ tr.tests_needed|truncatewords:15 }}</td>
+          <td>{{ tr.referred_by|default:"—" }}</td>
+          <td>
+            {% if tr.status == "NEW" %}<span class="badge badge-critical">New</span>
+            {% elif tr.status == "CONTACTED" %}<span class="badge badge-abnormal">Contacted</span>
+            {% elif tr.status == "CONVERTED" %}<span class="badge badge-normal">Converted</span>
+            {% else %}<span class="badge badge-pending">Closed</span>{% endif %}
+          </td>
+          <td style="text-align:right;white-space:nowrap;">
+            {% if tr.patient %}
+              <a href="{% url 'patient-detail' tr.patient.id %}"><button type="button" style="padding:6px 12px;font-size:12px;">View Patient</button></a>
+            {% else %}
+              <a href="{% url 'test-request-convert' tr.id %}"><button type="button" style="padding:6px 12px;font-size:12px;">Convert to Patient</button></a>
+            {% endif %}
+            <form method="post" action="{% url 'test-request-update' tr.id %}" style="display:inline-flex;gap:4px;margin-left:6px;">
+              {% csrf_token %}
+              <select name="status" class="field-input" style="width:auto;padding:6px 8px;font-size:12px;margin-top:0;">
+                {% for value, label in status_choices %}
+                  <option value="{{ value }}" {% if value == tr.status %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" style="padding:6px 10px;font-size:12px;">Save</button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" style="color:#999;text-align:center;padding:24px;">No test requests yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

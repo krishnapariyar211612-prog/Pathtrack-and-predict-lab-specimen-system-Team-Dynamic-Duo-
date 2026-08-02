@@ -1,0 +1,229 @@
+{% extends "core/base_auth.html" %}
+{% load static %}
+{% block title %}PathTrack & Predict — Diagnostic Lab, Kathmandu{% endblock %}
+{% block content %}
+<style>
+  .lp-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 48px; background: #fff; border-bottom: 1px solid #e3e9e9;
+  }
+  .lp-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #1b3a5c; }
+  .lp-brand img { width: 42px; height: 42px; object-fit: contain; }
+  .lp-brand .name { font-family: 'Dancing Script', cursive; font-weight: 700; font-size: 22px; }
+
+  /* ---------- Hero ---------- */
+  .lp-hero-band {
+    background: radial-gradient(1100px 480px at 85% -10%, #14507a 0%, transparent 60%),
+                linear-gradient(160deg, #1b3a5c 0%, #10263d 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .lp-hero-band::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
+    background-size: 22px 22px;
+    opacity: 0.6;
+  }
+  .lp-hero {
+    position: relative;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 76px 48px 84px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 48px;
+    align-items: center;
+  }
+  .lp-hero-text .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.09); color: #bfe3d8;
+    font-size: 12.5px; font-weight: 600; letter-spacing: 0.03em;
+    padding: 7px 14px; border-radius: 999px; margin-bottom: 20px;
+  }
+  .lp-hero h1 { color: #fff; font-size: 40px; line-height: 1.22; margin: 0 0 18px; font-weight: 700; }
+  .lp-hero-text p { color: #c3d3d8; font-size: 16.5px; line-height: 1.65; margin: 0 0 32px; max-width: 480px; }
+  .lp-cta { display: flex; gap: 14px; flex-wrap: wrap; }
+  .lp-btn {
+    display: inline-block; padding: 14px 28px; border-radius: 10px; font-size: 15px;
+    font-weight: 600; text-decoration: none; transition: opacity 0.15s, transform 0.1s;
+  }
+  .lp-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+  .lp-btn-primary { background: #1fbf9c; color: #06231c; }
+  .lp-btn-secondary { background: rgba(255,255,255,0.08); color: #fff; border: 1.5px solid rgba(255,255,255,0.35); }
+  .lp-trust { display: flex; gap: 22px; margin-top: 38px; flex-wrap: wrap; }
+  .lp-trust div { color: #9fb6c9; font-size: 12.5px; }
+  .lp-trust strong { display: block; color: #fff; font-size: 20px; font-weight: 700; }
+
+  /* Original illustration panel — no stock photo needed */
+  .lp-hero-art {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    min-width: 0;   /* prevents the grid column from blowing out to the image's natural size */
+    width: 100%;
+    overflow: visible;
+  }
+  .lp-art-card {
+    position: relative;
+    z-index: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 24px;
+    padding: 10px;
+    backdrop-filter: blur(2px);
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    box-sizing: border-box;
+  }
+  .lp-art-card img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: 320px;
+    object-fit: cover;
+    object-position: center 35%;
+    border-radius: 18px;
+  }
+  .lp-badge-float {
+    position: absolute;
+    z-index: 5;
+    background: #fff; color: #1b3a5c; font-size: 12.5px; font-weight: 600;
+    padding: 9px 14px; border-radius: 12px; box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+    display: flex; align-items: center; gap: 7px;
+    white-space: nowrap;
+  }
+  .lp-badge-1 { top: -6px; left: -14px; }
+  .lp-badge-2 { bottom: 14px; right: -14px; }
+
+  /* ---------- Sections ---------- */
+  .lp-section { max-width: 1100px; margin: 0 auto; padding: 72px 48px; }
+  .lp-section h2 { color: #1b3a5c; font-size: 25px; text-align: center; margin-bottom: 8px; }
+  .lp-section .sub { text-align: center; color: #889; font-size: 14.5px; margin-bottom: 40px; }
+  .lp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 22px; }
+  .lp-card {
+    background: #fff; border: 1px solid #e9edee; border-radius: 16px; padding: 28px 24px;
+    box-shadow: 0 1px 3px rgba(20,40,60,0.05);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .lp-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(20,40,60,0.1); }
+  .lp-card .ic { font-size: 30px; margin-bottom: 14px; display: block; }
+  .lp-card h3 { color: #1b3a5c; font-size: 16px; margin: 0 0 8px; }
+  .lp-card p { color: #667; font-size: 13.5px; line-height: 1.6; margin: 0; }
+  .lp-strip {
+    background: linear-gradient(180deg, #1b3a5c 0%, #142c46 100%); color: #fff;
+    text-align: center; padding: 56px 36px;
+  }
+  .lp-strip h2 { font-size: 24px; margin-bottom: 10px; }
+  .lp-strip p { color: #cfe0e0; font-size: 14.5px; margin-bottom: 26px; }
+  .lp-footer { text-align: center; padding: 28px; color: #99a; font-size: 12px; background: #fff; border-top: 1px solid #eef1f1; }
+
+  @media (max-width: 860px) {
+    .lp-hero { grid-template-columns: 1fr; padding: 56px 24px 64px; text-align: center; }
+    .lp-hero-text p { margin-left: auto; margin-right: auto; }
+    .lp-cta { justify-content: center; }
+    .lp-trust { justify-content: center; }
+    .lp-hero-art { order: -1; margin-bottom: 8px; }
+    .lp-header { padding: 16px 20px; }
+    .lp-section { padding: 56px 22px; }
+  }
+</style>
+
+<div class="lp-header">
+  <a href="{% url 'home' %}" class="lp-brand">
+    <img src="{% static 'core/images/pathtrack_logo.png' %}" alt="PathTrack logo">
+    <span class="name">PathTrack &amp; Predict</span>
+  </a>
+  <a href="{% url 'login' %}" class="lp-btn lp-btn-secondary" style="padding:9px 20px;font-size:14px;background:#fff;color:#1b3a5c;border-color:#d5dcdc;">Staff Login</a>
+</div>
+
+<div class="lp-hero-band">
+  <div class="lp-hero">
+    <div class="lp-hero-text">
+      <span class="eyebrow">🇳🇵 Kathmandu · NPHL-aligned protocols</span>
+      <h1>Your lab tests, tracked from sample to result.</h1>
+      <p>
+        PathTrack &amp; Predict is the digital system behind our diagnostic lab. If your doctor has
+        asked you to get a test done, or you'd like to book one yourself, you don't need an
+        account — just tell us what you need and our front desk will confirm it.
+      </p>
+      <div class="lp-cta">
+        <a href="{% url 'request-test' %}" class="lp-btn lp-btn-primary">Request a Lab Test</a>
+        <a href="#how-it-works" class="lp-btn lp-btn-secondary">How it works</a>
+      </div>
+      <div class="lp-trust">
+        <div><strong>18+</strong>Test panels, Nepal &amp; global</div>
+        <div><strong>&lt;24h</strong>Typical turnaround</div>
+        <div><strong>100%</strong>Critical alerts to your doctor</div>
+      </div>
+    </div>
+
+    <div class="lp-hero-art">
+      <span class="lp-badge-float lp-badge-1">🚨 Critical alert sent</span>
+      <span class="lp-badge-float lp-badge-2">✓ Sample within safe window</span>
+      <div class="lp-art-card">
+        <img src="{% static 'core/images/lab_hero1.jpg' %}" alt="Lab technician examining a sample under a microscope, with blood collection tubes in the foreground">
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="lp-section" id="how-it-works">
+  <h2>How it works</h2>
+  <p class="sub">Three simple steps, whether your doctor referred you or you're booking yourself.</p>
+  <div class="lp-grid">
+    <div class="lp-card">
+      <span class="ic">📝</span>
+      <h3>1. Tell us what you need</h3>
+      <p>Fill in a short form with your name, phone number, and the test(s) your doctor mentioned — or just describe your symptoms if you're not sure.</p>
+    </div>
+    <div class="lp-card">
+      <span class="ic">📞</span>
+      <h3>2. Our front desk confirms</h3>
+      <p>A staff member reviews your request and calls or messages you to confirm the test, timing, and any preparation needed (like fasting).</p>
+    </div>
+    <div class="lp-card">
+      <span class="ic">🧾</span>
+      <h3>3. Visit, test, and get results</h3>
+      <p>Come in for your sample collection. Our lab technicians log results the moment they're ready, and critical values are flagged to a doctor immediately.</p>
+    </div>
+  </div>
+</div>
+
+<div class="lp-section" style="padding-top:0;">
+  <h2>What makes our lab different</h2>
+  <p class="sub">Everything below runs on the same system your care team uses.</p>
+  <div class="lp-grid">
+    <div class="lp-card">
+      <span class="ic">🚨</span>
+      <h3>Instant critical-value alerts</h3>
+      <p>If a result comes back critical, the ordering doctor is notified automatically — no result sits unnoticed.</p>
+    </div>
+    <div class="lp-card">
+      <span class="ic">🔮</span>
+      <h3>Specimen rejection risk predictor</h3>
+      <p>We track how long a sample has been sitting against its safe time window, so specimens are re-collected before they spoil, not after.</p>
+    </div>
+    <div class="lp-card">
+      <span class="ic">🇳🇵</span>
+      <h3>Nepal-specific test panels</h3>
+      <p>Widal, Dengue NS1/IgM/IgG, Malaria smear, TB sputum, HBsAg, Anti-HCV, and more — alongside the usual CBC, LFT, RFT, and Lipid Profile.</p>
+    </div>
+    <div class="lp-card">
+      <span class="ic">⏱️</span>
+      <h3>Transparent turnaround times</h3>
+      <p>We monitor how long each test actually takes from collection to report, so we can keep improving how fast you get your results.</p>
+    </div>
+  </div>
+</div>
+
+<div class="lp-strip">
+  <h2>Doctor referred you for a test?</h2>
+  <p>Mention their name in the request form and we'll make sure your results reach them directly.</p>
+  <a href="{% url 'request-test' %}" class="lp-btn lp-btn-primary">Request a Lab Test</a>
+</div>
+
+<div class="lp-footer">
+  PathTrack &amp; Predict — Lab Specimen System · Kathmandu, Nepal
+</div>
+{% endblock %}

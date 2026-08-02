@@ -1,0 +1,27 @@
+{% extends "core/base.html" %}
+{% block title %}Log Result — PathTrack{% endblock %}
+{% block content %}
+<p style="font-size:13px;color:#889;margin-bottom:10px;">
+  <a href="{% url 'patient-detail' order.patient.id %}" style="color:#889;text-decoration:none;">{{ order.patient.first_name }} {{ order.patient.last_name }}</a> / Log Result — Order #{{ order.id }}
+</p>
+<h1>Log Result — Order #{{ order.id }}</h1>
+<div class="card">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% for field in form %}
+      <p>
+        <label>{{ field.label }}{% if field.field.required %} *{% endif %}<br>
+          {{ field }}
+        </label>
+        {% if field.help_text %}<div style="font-size:11px;color:#999;margin-top:2px;">{{ field.help_text }}</div>{% endif %}
+        {% for error in field.errors %}<div style="color:#c0392b;font-size:12px;">{{ error }}</div>{% endfor %}
+      </p>
+    {% endfor %}
+    <button type="submit">Save Result</button>
+    <a href="{% url 'patient-detail' order.patient.id %}"><button type="button" style="background:#999;">Cancel</button></a>
+  </form>
+</div>
+<style>
+  .field-input, input[type=text], select, textarea { width:100%; padding:10px 12px; border:1px solid #d5dcdc; border-radius:8px; font-size:15px; margin-top:4px; box-sizing:border-box; }
+</style>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "core/base.html" %}
+{% block title %}Predict — PathTrack{% endblock %}
+{% block content %}
+  <h1>🔮 Specimen Rejection Risk Predictor</h1>
+  <p style="color:#666;font-size:14px;">Estimated risk that a specimen has degraded past its safe stability window, based on time elapsed since collection.</p>
+  <div class="card">
+    <table>
+      <tr><th>Patient</th><th>Tests</th><th>Collected</th><th>% of Window Elapsed</th><th>Risk</th></tr>
+      {% for item in order_risks %}
+        <tr>
+          <td>{{ item.order.patient }}</td>
+          <td>{% for tp in item.order.test_panels.all %}{{ tp.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+          <td>{{ item.order.collected_at }}</td>
+          <td>{% if item.risk.percent != None %}{{ item.risk.percent }}%{% else %}—{% endif %}</td>
+          <td>
+            {% if item.risk.level == "HIGH" %}
+              <span class="badge badge-critical">{{ item.risk.label }}</span>
+            {% elif item.risk.level == "MODERATE" %}
+              <span class="badge badge-abnormal">{{ item.risk.label }}</span>
+            {% elif item.risk.level == "LOW" %}
+              <span class="badge badge-normal">{{ item.risk.label }}</span>
+            {% else %}
+              <span class="badge badge-pending">{{ item.risk.label }}</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">No orders with collection times yet.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <h1 style="margin-top:26px;">🩺 Clinical Result Risk Predictor</h1>
+  <p style="color:#666;font-size:14px;">
+    Pending tests flagged as likely to come back abnormal — based on the patient's known conditions
+    and their past result history for the same test. Rule-based, not machine learning: every flag
+    lists exactly why it was raised.
+  </p>
+  <div class="card">
+    <table>
+      <tr><th>Patient</th><th>Order</th><th>Test</th><th>Risk</th><th>Why</th></tr>
+      {% for order, flags in clinical_risk_flags.items %}
+        {% for flag in flags %}
+          <tr>
+            <td>{{ order.patient }}</td>
+            <td>#{{ order.id }}</td>
+            <td>{{ flag.panel.name }}</td>
+            <td>
+              {% if flag.level == "HIGH" %}
+                <span class="badge badge-critical">Elevated Risk</span>
+              {% else %}
+                <span class="badge badge-abnormal">Watch</span>
+              {% endif %}
+            </td>
+            <td style="font-size:13px;color:#556;">
+              {% for reason in flag.reasons %}{{ reason }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+            </td>
+          </tr>
+        {% endfor %}
+      {% empty %}
+        <tr><td colspan="5" style="color:#999;">No pending tests currently flagged.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+{% endblock %}

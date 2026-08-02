@@ -1,0 +1,28 @@
+{% extends "core/base.html" %}
+{% block title %}{% if is_edit %}Edit Patient{% else %}Add Patient{% endif %} — PathTrack{% endblock %}
+{% block content %}
+<h1>{% if is_edit %}Edit Patient — {{ patient.first_name }} {{ patient.last_name }}{% else %}Add Patient{% endif %}</h1>
+<div class="card">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% if is_edit and patient.photo %}
+      <p><img src="{{ patient.photo.url }}" class="avatar avatar-sm" alt="current photo"> <span style="font-size:12px;color:#889;">Current photo — upload a new one below to replace it.</span></p>
+    {% endif %}
+    {% for field in form %}
+      <p>
+        <label>{{ field.label }}{% if field.field.required %} *{% endif %}<br>
+          {{ field }}
+        </label>
+        {% if field.help_text %}<div style="font-size:11px;color:#999;margin-top:2px;">{{ field.help_text }}</div>{% endif %}
+        {% for error in field.errors %}<div style="color:#c0392b;font-size:12px;">{{ error }}</div>{% endfor %}
+      </p>
+    {% endfor %}
+    <button type="submit">{% if is_edit %}Save Changes{% else %}Save Patient{% endif %}</button>
+    {% if is_edit %}<a href="{% url 'patient-detail' patient.id %}"><button type="button" style="background:#999;">Cancel</button></a>{% endif %}
+  </form>
+</div>
+<style>
+  .field-input, input[type=text], input[type=email], input[type=number], input[type=date],
+  select, textarea { width:100%; padding:10px 12px; border:1px solid #d5dcdc; border-radius:8px; font-size:15px; margin-top:4px; box-sizing:border-box; }
+</style>
+{% endblock %}

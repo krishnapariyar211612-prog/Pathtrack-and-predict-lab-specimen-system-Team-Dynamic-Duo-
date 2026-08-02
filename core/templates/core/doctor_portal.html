@@ -1,0 +1,97 @@
+﻿{% extends "core/base.html" %}
+{% block title %}Doctor Portal — PathTrack{% endblock %}
+{% block content %}
+ <h1 class="page-title"> Doctor Portal</h1>
+
+  <div class="info-grid" style="margin-bottom:16px;">
+    <div class="stat-mini">
+      <div class="num">{{ my_patient_count }}</div>
+      <div class="lbl">My Patients</div>
+    </div>
+    <div class="stat-mini">
+      <div class="num">{{ my_order_count }}</div>
+      <div class="lbl">Orders Placed</div>
+    </div>
+    <div class="stat-mini">
+      <div class="num">{{ alerts|length }}</div>
+      <div class="lbl">Critical Alerts</div>
+    </div>
+  </div>
+
+  <h2 style="font-size:16px;color:var(--navy);">Critical Alerts</h2>
+  {% if alerts %}
+    {% for alert in alerts %}
+      <div class="card">
+        <span class="badge badge-critical">CRITICAL</span>
+        <h3>{{ alert.result.test_panel.name }}: {{ alert.result.value }} {{ alert.result.unit }}</h3>
+        <p>Patient: {{ alert.result.order.patient }}</p>
+        <p style="color:#777;font-size:13px;">
+          Sent {{ alert.sent_at }}
+          {% if alert.viewed_at %} · Viewed {{ alert.viewed_at }}{% endif %}
+          {% if alert.acknowledged_at %} · Acknowledged {{ alert.acknowledged_at }}{% endif %}
+        </p>
+        {% if not alert.acknowledged_at %}
+          <button onclick="acknowledge({{ alert.id }})">Acknowledge</button>
+        {% else %}
+          <span class="badge badge-ok">Acknowledged</span>
+        {% endif %}
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="card">No active alerts. Good news.</div>
+  {% endif %}
+
+  <h2 style="font-size:16px;color:var(--navy);margin-top:22px;">My Orders</h2>
+  <div class="card">
+    <table>
+      <tr><th>Order #</th><th>Patient</th><th>Tests</th><th>Status</th><th>Created</th><th></th></tr>
+      {% for order in my_orders %}
+        <tr>
+          <td><a href="{% url 'patient-detail' order.patient.id %}">#{{ order.id }}</a></td>
+          <td><a href="{% url 'patient-detail' order.patient.id %}">{{ order.patient }}</a></td>
+          <td>{% for tp in order.test_panels.all %}{{ tp.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+          <td><span class="badge">{{ order.get_status_display }}</span></td>
+          <td>{{ order.created_at|date:"M j, Y" }}</td>
+          <td>
+            <a href="{% url 'lab-report' order.id %}"><button type="button" style="padding:6px 10px;font-size:12px;">🧾 Report</button></a>
+            <a href="{% url 'lab-report-download' order.id %}"><button type="button" style="padding:6px 10px;font-size:12px;background:var(--navy);">⬇️ PDF</button></a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" style="color:#999;">No orders have been assigned to you yet. Ask Front Desk to select you as the ordering physician when placing an order.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <h2 style="font-size:16px;color:var(--navy);margin-top:22px;">My Patients' Recent Results</h2>
+  <div class="card">
+    <table>
+      <tr><th>Patient</th><th>Test</th><th>Value</th><th>Status</th><th>Reported</th></tr>
+      {% for r in my_results %}
+        <tr>
+          <td><a href="{% url 'patient-detail' r.order.patient.id %}">{{ r.order.patient }}</a></td>
+          <td>{{ r.test_panel.name }}</td>
+          <td>{{ r.value }} {{ r.unit }}</td>
+          <td><span class="badge badge-{{ r.status|lower }}">{{ r.get_status_display }}</span></td>
+          <td>{{ r.reported_at|date:"M j, Y H:i" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" style="color:#999;">No results logged yet for your patients.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <script>
+    function getCookie(name) {
+      const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+      return match ? match[2] : null;
+    }
+    async function acknowledge(alertId) {
+      const res = await fetch(`/alerts/${alertId}/acknowledge/`, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': getCookie('csrftoken') },
+      });
+      if (res.ok) location.reload();
+    }
+  </script>
+{% endblock %}

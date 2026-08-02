@@ -1,0 +1,28 @@
+﻿{% extends "core/base.html" %}
+{% block title %}Results — PathTrack{% endblock %}
+{% block content %}
+ <h1>All Results</h1>
+<p><a href="{% url 'export-results-csv' %}"><button type="button">⬇️ Export as CSV</button></a></p>
+  <div class="card">
+    <table>
+      <tr>
+        <th>Patient</th>
+        <th>Test</th>
+        <th>Value</th>
+        <th>Status</th>
+        <th>Reported</th>
+      </tr>
+      {% for r in results %}
+        <tr>
+          <td>{{ r.order.patient }}</td>
+          <td>{{ r.test_panel.name }}</td>
+          <td>{{ r.value }} {{ r.unit }}</td>
+          <td><span class="badge badge-{{ r.status|lower }}">{{ r.get_status_display }}</span></td>
+          <td>{{ r.reported_at }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">No results logged yet.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+{% endblock %}

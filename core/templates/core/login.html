@@ -1,0 +1,30 @@
+﻿{% extends "core/base_auth.html" %}
+{% load static %}
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;">
+  <div style="background:#fff;border-radius:14px;box-shadow:0 4px 24px rgba(0,0,0,0.08);padding:40px 36px;width:100%;max-width:400px;">
+    <div style="text-align:center;margin-bottom:24px;">
+      <img src="{% static 'core/images/pathtrack_logo.png' %}" alt="PathTrack logo" style="width:80px;height:80px;object-fit:contain;">
+      <div style="font-family:'Dancing Script',cursive;font-weight:700;font-size:26px;color:#1b3a5c;margin-top:8px;">PathTrack &amp; Predict</div>
+      <div style="font-size:12px;color:#888;letter-spacing:1px;text-transform:uppercase;">Lab Specimen System</div>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <label style="font-size:13px;color:#444;display:block;margin-bottom:4px;">Username</label>
+      <input type="text" name="username" placeholder="Enter Username" required
+        style="width:100%;padding:11px 14px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin-bottom:18px;">
+      <label style="font-size:13px;color:#444;display:block;margin-bottom:4px;">Password</label>
+      <input type="password" name="password" placeholder="Enter Password" required
+        style="width:100%;padding:11px 14px;border:1px solid #ddd;border-radius:8px;font-size:14px;margin-bottom:22px;">
+      <button type="submit" style="width:100%;background:#0f7a7a;color:#fff;border:none;padding:12px;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;">Log In</button>
+    </form>
+    {% if form.errors %}
+      <p style="color:#c0392b;font-size:13px;margin-top:14px;">Invalid username or password.</p>
+    {% endif %}
+    <hr style="border:none;border-top:1px solid #eee;margin:24px 0 16px;">
+    <p style="font-size:13px;color:#666;text-align:center;margin:0;">Enter your username and password to access the lab dashboard.</p>
+    <p style="font-size:12px;color:#999;text-align:center;margin:12px 0 0;">New to the lab? Ask your administrator to create your account.</p>
+    <p style="font-size:12px;color:#999;text-align:center;margin:6px 0 0;"><a href="{% url 'home' %}" style="color:#0f7a7a;text-decoration:none;">← Back to site</a></p>
+  </div>
+</div>
+{% endblock %}

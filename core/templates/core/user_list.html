@@ -1,0 +1,83 @@
+{% extends "core/base.html" %}
+{% block title %}Manage Staff — PathTrack & Predict{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+  <div>
+    <h1 style="margin-bottom:2px;">Manage Staff</h1>
+    <p style="color:#888;font-size:13px;margin:0;">
+      Only you, the administrator, can create accounts. New staff have no access until you add them here.
+    </p>
+  </div>
+  <a href="{% url 'signup' %}">
+    <button type="button">+ Add Staff Account</button>
+  </a>
+</div>
+
+{% if messages %}
+  {% for message in messages %}
+    <div class="card" style="border-left:4px solid var(--teal-light);">{{ message }}</div>
+  {% endfor %}
+{% endif %}
+
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Username</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th>Date Joined</th>
+        <th>Last Login</th>
+        <th style="text-align:right;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <td><strong>{{ row.user.username }}</strong></td>
+          <td>{{ row.user.first_name }} {{ row.user.last_name }}</td>
+          <td>{{ row.user.email|default:"—" }}</td>
+          <td>
+            <form method="post" action="{% url 'user-set-role' row.user.id %}" style="display:flex;gap:6px;align-items:center;">
+              {% csrf_token %}
+              <select name="role" class="field-input" style="width:auto;padding:6px 8px;font-size:13px;margin-top:0;">
+                {% for value, label in row.role_form.role.field.choices %}
+                  <option value="{{ value }}" {% if value == row.role %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" style="padding:6px 12px;font-size:12px;">Save</button>
+            </form>
+          </td>
+          <td>
+            {% if row.user.is_active %}
+              <span class="badge badge-normal">Active</span>
+            {% else %}
+              <span class="badge badge-critical">Inactive</span>
+            {% endif %}
+          </td>
+          <td style="font-size:12px;color:#777;">{{ row.user.date_joined|date:"d M Y" }}</td>
+          <td style="font-size:12px;color:#777;">{{ row.user.last_login|date:"d M Y, H:i"|default:"Never" }}</td>
+          <td style="text-align:right;">
+            <form method="post" action="{% url 'user-toggle-active' row.user.id %}" style="display:inline;">
+              {% csrf_token %}
+              {% if row.user.is_active %}
+                <button type="submit" style="background:#c0392b;">Deactivate</button>
+              {% else %}
+                <button type="submit" style="background:#0f7a7a;">Activate</button>
+              {% endif %}
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="8" style="color:#999;text-align:center;padding:24px;">No staff accounts yet. Add the first one above.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<p style="font-size:13px;">
+  <a href="{% url 'activity-log' %}" style="color:var(--teal);font-weight:600;text-decoration:none;">→ View full system activity log</a>
+</p>
+{% endblock %}

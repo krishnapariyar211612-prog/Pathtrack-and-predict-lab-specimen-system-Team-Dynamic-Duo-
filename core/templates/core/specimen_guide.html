@@ -1,0 +1,47 @@
+﻿{% extends "core/base.html" %}
+{% block title %}Specimen Guide — PathTrack{% endblock %}
+{% block content %}
+  <h1>🧪 Specimen Acceptability Guide</h1>
+  <div class="card">
+    <input type="text" id="test-input" placeholder="Type a test name, e.g. CBC, HbA1c, PT/INR — or leave blank to see all">
+  </div>
+  <div id="results"></div>
+
+  <script>
+    const input = document.getElementById('test-input');
+    const resultsDiv = document.getElementById('results');
+    let timer;
+
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(runSearch, 250);
+    });
+
+    async function runSearch() {
+      const q = input.value.trim();
+      const res = await fetch(`/guide/search/?test=${encodeURIComponent(q)}`);
+      const data = await res.json();
+
+      if (data.results.length === 0) {
+        resultsDiv.innerHTML = '<div class="card">No specimen requirements match that search.</div>';
+        return;
+      }
+
+      resultsDiv.innerHTML = data.results.map(r => `
+        <div class="card">
+          <h3>${r.test_name} ${r.loinc_code ? `<span style="color:#999;font-size:13px;">(LOINC ${r.loinc_code})</span>` : ''}</h3>
+          <table>
+            <tr><th>Tube Type</th><td>${r.tube_type}</td></tr>
+            <tr><th>Stability</th><td>${r.stability_hours} hours</td></tr>
+            <tr><th>Temperature</th><td>${r.temperature_requirement}</td></tr>
+            <tr><th>Fasting Required</th><td>${r.fasting_required ? 'Yes' : 'No'}</td></tr>
+            ${r.notes ? `<tr><th>Notes</th><td>${r.notes}</td></tr>` : ''}
+          </table>
+        </div>
+      `).join('');
+    }
+
+    // Load everything immediately when the page opens, not just after typing
+    runSearch();
+  </script>
+{% endblock %}

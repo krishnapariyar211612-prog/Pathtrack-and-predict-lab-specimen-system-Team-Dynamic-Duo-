@@ -1,0 +1,80 @@
+﻿{% extends "core/base.html" %}
+{% block title %}TAT Dashboard — PathTrack{% endblock %}
+{% block content %}
+  <h1>⏱️ TAT Dashboard</h1>
+  <div class="card">
+    <p style="color:#666;font-size:14px;">Average hours from specimen collection to result reporting, by test.</p>
+    <div id="chart-empty-state" style="display:none;text-align:center;padding:40px 20px;">
+      <div style="font-size:40px;margin-bottom:10px;">📊</div>
+      <div style="font-weight:600;color:#1b3a5c;">No turnaround-time data yet</div>
+      <div style="font-size:13px;color:#888;margin-top:4px;">Add an Order with a Collected At time, then a Result for it, to see this chart populate.</div>
+    </div>
+    <div id="chart-container" style="overflow-x:auto;"></div>
+  </div>
+
+  <script>
+    async function loadChart() {
+      try {
+        const res = await fetch('/api/tat-data/');
+        const data = await res.json();
+
+        if (!data.labels || data.labels.length === 0) {
+          document.getElementById('chart-empty-state').style.display = 'block';
+          return;
+        }
+
+        renderBarChart(data.labels, data.avg_hours);
+      } catch (err) {
+        console.error('TAT chart failed to load:', err);
+        document.getElementById('chart-empty-state').style.display = 'block';
+        document.getElementById('chart-empty-state').innerHTML =
+          '<div style="color:#c0392b;">Could not load chart data — check the browser console.</div>';
+      }
+    }
+
+    function renderBarChart(labels, values) {
+      const container = document.getElementById('chart-container');
+      const maxVal = Math.max(...values, 1);
+      const barWidth = 70;
+      const gap = 30;
+      const chartHeight = 240;
+      const width = labels.length * (barWidth + gap) + gap;
+      const topPadding = 20;
+      const bottomPadding = 50;
+      const svgHeight = chartHeight + topPadding + bottomPadding;
+
+      let bars = '';
+      let labelsHtml = '';
+
+      labels.forEach((label, i) => {
+        const val = values[i];
+        const barHeight = (val / maxVal) * chartHeight;
+        const x = gap + i * (barWidth + gap);
+        const y = topPadding + (chartHeight - barHeight);
+
+        bars += `
+          <rect x="${x}" y="${y}" width="${barWidth}" height="${barHeight}"
+                fill="#0f7a7a" rx="4"></rect>
+          <text x="${x + barWidth / 2}" y="${y - 8}" text-anchor="middle"
+                font-size="13" font-weight="600" fill="#1b3a5c">${val}h</text>
+        `;
+        labelsHtml += `
+          <text x="${x + barWidth / 2}" y="${topPadding + chartHeight + 22}" text-anchor="middle"
+                font-size="12" fill="#555" transform="rotate(0)">${label}</text>
+        `;
+      });
+
+      // Baseline
+      bars += `<line x1="${gap - 10}" y1="${topPadding + chartHeight}" x2="${width - gap + 10}" y2="${topPadding + chartHeight}" stroke="#ddd" stroke-width="1"/>`;
+
+      container.innerHTML = `
+        <svg width="${Math.max(width, 300)}" height="${svgHeight}" style="display:block;">
+          ${bars}
+          ${labelsHtml}
+        </svg>
+      `;
+    }
+
+    loadChart();
+  </script>
+{% endblock %}

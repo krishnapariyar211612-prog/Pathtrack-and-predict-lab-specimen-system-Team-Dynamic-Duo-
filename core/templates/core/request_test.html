@@ -1,0 +1,42 @@
+{% extends "core/base_auth.html" %}
+{% load static %}
+{% block title %}Request a Lab Test — PathTrack & Predict{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:40px 16px;">
+  <div style="background:#fff;border-radius:14px;box-shadow:0 4px 24px rgba(0,0,0,0.08);padding:40px 36px;width:100%;max-width:480px;">
+    <div style="text-align:center;margin-bottom:22px;">
+      <a href="{% url 'home' %}"><img src="{% static 'core/images/pathtrack_logo.png' %}" alt="PathTrack logo" style="width:64px;height:64px;object-fit:contain;"></a>
+      <div style="font-family:'Dancing Script',cursive;font-weight:700;font-size:24px;color:#1b3a5c;margin-top:6px;">PathTrack &amp; Predict</div>
+      <div style="font-size:13px;color:#666;margin-top:6px;">
+        Tell us what test you need. No account required — our front desk will contact you to confirm.
+      </div>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+        <label style="font-size:13px;color:#444;display:block;margin-bottom:4px;">
+          {{ field.label }}{% if field.field.required %} *{% endif %}
+        </label>
+        {{ field }}
+        {% if field.help_text %}<div style="font-size:11px;color:#999;margin:2px 0 6px;">{{ field.help_text }}</div>{% endif %}
+        {% for error in field.errors %}<div style="color:#c0392b;font-size:12px;margin-bottom:6px;">{{ error }}</div>{% endfor %}
+        <div style="margin-bottom:14px;"></div>
+      {% endfor %}
+      {% if form.non_field_errors %}
+        <p style="color:#c0392b;font-size:13px;">{{ form.non_field_errors }}</p>
+      {% endif %}
+      <button type="submit" style="width:100%;background:#0f7a7a;color:#fff;border:none;padding:12px;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;margin-top:6px;">Submit Request</button>
+    </form>
+    <hr style="border:none;border-top:1px solid #eee;margin:24px 0 16px;">
+    <p style="font-size:13px;color:#666;text-align:center;margin:0;">
+      <a href="{% url 'home' %}" style="color:#0f7a7a;font-weight:600;text-decoration:none;">← Back to home</a>
+      &nbsp;·&nbsp;
+      Lab staff? <a href="{% url 'login' %}" style="color:#0f7a7a;font-weight:600;text-decoration:none;">Log in</a>
+    </p>
+  </div>
+</div>
+<style>
+  .field-input, input[type=text], input[type=email], input[type=number],
+  select, textarea { width:100%; padding:11px 14px; border:1px solid #ddd; border-radius:8px; font-size:14px; box-sizing:border-box; }
+</style>
+{% endblock %}

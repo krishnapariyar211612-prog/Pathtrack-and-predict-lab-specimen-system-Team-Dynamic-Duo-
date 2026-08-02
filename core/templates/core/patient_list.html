@@ -1,0 +1,40 @@
+{% extends "core/base.html" %}
+{% block title %}Patients — PathTrack{% endblock %}
+{% block content %}
+  <h1 class="page-title"><span class="title-icon">🙎</span> Patients</h1>
+  <div class="card" style="margin-bottom:16px;">
+    <form method="get" style="display:flex;gap:10px;">
+      <input type="text" name="q" value="{{ query }}" placeholder="Search by name, MRN, or phone…"
+        style="flex:1;padding:10px 12px;border:1px solid #d5dcdc;border-radius:8px;font-size:14px;">
+      <button type="submit">Search</button>
+      {% if query %}<a href="{% url 'patient_list' %}"><button type="button" style="background:#999;">Clear</button></a>{% endif %}
+    </form>
+  </div>
+  <p><a href="{% url 'patient_create' %}"><button type="button">+ Add Patient</button></a></p>
+  <div class="card">
+    <table>
+      <tr><th></th><th>MRN</th><th>Name</th><th>Date of Birth</th><th>Phone</th><th>Address</th><th>Label</th></tr>
+      {% for p in patients %}
+        <tr>
+          <td>
+            <a href="{% url 'patient-detail' p.id %}">
+              {% if p.photo %}
+                <img src="{{ p.photo.url }}" class="avatar avatar-sm" alt="{{ p.first_name }}">
+              {% else %}
+                <span class="avatar avatar-sm">{{ p.first_name|slice:":1" }}{{ p.last_name|slice:":1" }}</span>
+              {% endif %}
+            </a>
+          </td>
+          <td>{{ p.mrn }}</td>
+          <td><a href="{% url 'patient-detail' p.id %}" style="color:var(--navy);font-weight:600;text-decoration:none;">{{ p.first_name }} {{ p.last_name }}</a></td>
+         <td>{{ p.date_of_birth }}</td>
+         <td>{{ p.phone_number|default:"—" }}</td>
+         <td>{{ p.address|default:"—" }}</td>
+<td><a href="{% url 'specimen-label' p.id %}">🏷️ Print</a></td>
+        </tr>
+      {% empty %}
+      <tr><td colspan="7">No patients yet — add one above.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+{% endblock %}

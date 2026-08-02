@@ -1,0 +1,122 @@
+{% extends "core/base.html" %}
+{% block title %}Lab Report — PathTrack{% endblock %}
+{% block content %}
+<style>
+  @media print {
+    .sidebar, .topbar, .no-print { display: none !important; }
+    main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+    body { background: #fff !important; background-image: none !important; }
+  }
+  .report-box {
+    border: 1px solid #d5dcdc;
+    border-radius: 10px;
+    padding: 30px;
+    max-width: 780px;
+    background: #fff;
+  }
+  .report-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    border-bottom: 2px solid #1b3a5c; padding-bottom: 14px; margin-bottom: 18px;
+  }
+  .report-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .report-table th, .report-table td { text-align: left; padding: 8px 10px; font-size: 13.5px; border-bottom: 1px solid #eee; }
+  .report-table th { color: #667; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .info-line { font-size: 13px; color: #333; margin: 2px 0; }
+  .info-line strong { color: #1b3a5c; }
+  .signoff { display: flex; justify-content: space-between; margin-top: 40px; }
+  .signoff-block { text-align: center; width: 220px; }
+  .signoff-line { border-top: 1px solid #999; margin-top: 40px; padding-top: 6px; font-size: 12px; color: #667; }
+</style>
+
+<h1>🧾 Lab Report</h1>
+
+{% if not is_report_ready %}
+  <div class="card no-print" style="border-left:4px solid #8a6714;background:#fffaf0;">
+    ⚠️ This report is not finalized yet — {{ resulted }} of {{ total }} ordered test(s) have a result logged.
+    You can still preview it below, but it should not be printed or handed to the patient until every result is in.
+  </div>
+{% endif %}
+
+<button class="no-print" onclick="window.print()" {% if not is_report_ready %}style="background:#999;"{% endif %}>
+  🖨️ Print Report
+</button>
+<a class="no-print" href="{% url 'lab-report-download' order.id %}">
+  <button type="button" style="background:var(--teal-light);">⬇️ Download PDF</button>
+</a>
+<a class="no-print" href="{% url 'patient-detail' patient.id %}"><button type="button" style="background:#999;">Back to Patient</button></a>
+{% if not is_report_ready %}
+  <span class="no-print" style="font-size:12px;color:#8a6714;margin-left:10px;">The downloaded PDF will be marked "PRELIMINARY" until every ordered test has a result.</span>
+{% endif %}
+
+<div class="report-box" style="margin-top:16px;">
+  <div class="report-header">
+    <div>
+      <div style="font-weight:700;font-size:18px;color:#1b3a5c;">PathTrack &amp; Predict</div>
+      <div style="font-size:12px;color:#889;">Lab Specimen &amp; Diagnostic Report</div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:12px;color:#889;">Order #{{ order.id }}</div>
+      <div style="font-size:12px;color:#889;">
+        {% if is_report_ready %}
+          <span class="badge badge-normal">FINALIZED</span>
+        {% else %}
+          <span class="badge badge-pending">IN PROGRESS</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;">
+    <div>
+      <div class="info-line"><strong>Patient:</strong> {{ patient.first_name }} {{ patient.last_name }}</div>
+      <div class="info-line"><strong>MRN:</strong> {{ patient.mrn }}</div>
+      <div class="info-line"><strong>DOB:</strong> {{ patient.date_of_birth }} ({{ patient.get_age }} yrs)</div>
+      <div class="info-line"><strong>Gender:</strong> {{ patient.get_gender_display|default:"—" }}</div>
+    </div>
+    <div>
+      <div class="info-line"><strong>Ordering Physician:</strong> Dr. {{ order.ordering_physician.get_full_name|default:order.ordering_physician.username }}</div>
+      <div class="info-line"><strong>Collected:</strong> {{ order.collected_at|default:"—" }}</div>
+      <div class="info-line"><strong>Order Placed:</strong> {{ order.created_at|date:"M j, Y H:i" }}</div>
+      <div class="info-line"><strong>Report Generated:</strong> {% now "M j, Y H:i" %}</div>
+    </div>
+  </div>
+
+  <table class="report-table">
+    <tr><th>Test</th><th>Result</th><th>Unit</th><th>Status</th><th>Reported</th><th>Logged By</th></tr>
+    {% for r in results %}
+      <tr>
+        <td>{{ r.test_panel.name }}</td>
+        <td>{{ r.value }}</td>
+        <td>{{ r.unit }}</td>
+        <td><span class="badge badge-{{ r.status|lower }}">{{ r.get_status_display }}</span></td>
+        <td>{{ r.reported_at|date:"M j, Y H:i" }}</td>
+        <td>{{ r.logged_by.get_full_name|default:r.logged_by.username }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" style="color:#999;">No results logged yet for this order.</td></tr>
+    {% endfor %}
+    {% for tp in pending_panels %}
+      <tr>
+        <td>{{ tp.name }}</td>
+        <td colspan="2" style="color:#999;">Awaiting result</td>
+        <td><span class="badge badge-pending">Pending</span></td>
+        <td colspan="2" style="color:#999;">—</td>
+      </tr>
+    {% endfor %}
+  </table>
+
+  <div class="signoff">
+    <div class="signoff-block">
+      <div class="signoff-line">Lab Technician</div>
+    </div>
+    <div class="signoff-block">
+      <div class="signoff-line">Reviewing Physician</div>
+    </div>
+  </div>
+
+  <p style="font-size:11px;color:#aaa;margin-top:24px;">
+    This report was generated by PathTrack &amp; Predict. Results should be interpreted in the context of the patient's
+    full clinical picture by a qualified physician.
+  </p>
+</div>
+{% endblock %}

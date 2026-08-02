@@ -1,0 +1,47 @@
+{% extends "core/base.html" %}
+{% block title %}New Order — PathTrack{% endblock %}
+{% block content %}
+<p style="font-size:13px;color:#889;margin-bottom:10px;">
+  <a href="{% url 'patient-detail' patient.id %}" style="color:#889;text-decoration:none;">{{ patient.first_name }} {{ patient.last_name }}</a> / New Order
+</p>
+<h1>New Test Order — {{ patient.first_name }} {{ patient.last_name }}</h1>
+{% if no_doctors %}
+  <div class="card" style="border-left:4px solid #c0392b;background:#fff6f5;">
+    ⚠️ No Doctor accounts exist yet, so this order can't be routed to anyone's Doctor Portal.
+    {% if user.is_superuser %}
+      <a href="{% url 'signup' %}">Add a Doctor account</a> first, then come back to place this order.
+    {% else %}
+      Ask an administrator to add a Doctor account first.
+    {% endif %}
+  </div>
+{% endif %}
+<div class="card">
+  <form method="post">
+    {% csrf_token %}
+    <p>
+      <label style="font-weight:600;">{{ form.ordering_physician.label }} *</label><br>
+      {{ form.ordering_physician }}
+      <div style="font-size:11px;color:#999;margin-top:2px;">{{ form.ordering_physician.help_text }}</div>
+      {% for error in form.ordering_physician.errors %}<div style="color:#c0392b;font-size:12px;">{{ error }}</div>{% endfor %}
+    </p>
+    <p><label style="font-weight:600;">Test Panels *</label></p>
+    <div style="max-height:280px;overflow-y:auto;border:1px solid #eee;border-radius:8px;padding:10px 14px;margin-bottom:6px;">
+      {{ form.test_panels }}
+    </div>
+    {% for error in form.test_panels.errors %}<div style="color:#c0392b;font-size:12px;">{{ error }}</div>{% endfor %}
+    <p>
+      <label>Collected At (optional)<br>
+        {{ form.collected_at }}
+      </label>
+      <div style="font-size:11px;color:#999;margin-top:2px;">{{ form.collected_at.help_text }}</div>
+    </p>
+    <button type="submit">Create Order</button>
+    <a href="{% url 'patient-detail' patient.id %}"><button type="button" style="background:#999;">Cancel</button></a>
+  </form>
+</div>
+<style>
+  input[type=datetime-local] { padding:9px 12px; border:1px solid #d5dcdc; border-radius:8px; font-size:15px; margin-top:4px; }
+  ul { list-style:none; margin:0; padding:0; }
+  li { padding:4px 0; }
+</style>
+{% endblock %}

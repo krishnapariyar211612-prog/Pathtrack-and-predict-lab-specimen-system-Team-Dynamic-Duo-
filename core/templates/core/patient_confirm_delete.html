@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% block title %}Delete Patient — PathTrack{% endblock %}
+{% block content %}
+<h1>Delete Patient Record</h1>
+<div class="card">
+  <p>Are you sure you want to permanently delete the record for
+    <strong>{{ patient.first_name }} {{ patient.last_name }}</strong> (MRN {{ patient.mrn }})?</p>
+  <p style="color:#c0392b;font-size:13px;">This will also delete every order, result, condition, note, and rejection linked to this patient. This action cannot be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" style="background:#c0392b;">Yes, Delete Permanently</button>
+    <a href="{% url 'patient-detail' patient.id %}"><button type="button" style="background:#999;">Cancel</button></a>
+  </form>
+</div>
+{% endblock %}

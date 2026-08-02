@@ -1,0 +1,158 @@
+{% extends "core/base.html" %}
+{% block title %}Dashboard — PathTrack{% endblock %}
+{% block content %}
+  <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:4px;">
+    <h1 style="margin-bottom:0;">Dashboard</h1>
+    <div style="font-size:13px;color:#666;display:flex;align-items:center;gap:14px;">
+      <span id="np-clock" style="font-weight:600;color:var(--navy);"></span>
+      <span style="display:flex;align-items:center;gap:5px;">
+        <span id="live-dot" style="width:8px;height:8px;border-radius:50%;background:#2ecc71;display:inline-block;animation:pulse 1.6s infinite;"></span>
+        Live · updated <span id="last-updated">just now</span>
+      </span>
+    </div>
+  </div>
+  <p style="color:#888;font-size:13px;margin-top:0;margin-bottom:22px;">Kathmandu Lab · auto-refreshes every 8 seconds</p>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px;">
+    <div class="card stat-card" style="text-align:center;">
+      <div id="stat-critical_today" data-value="{{ stats.critical_today }}" style="font-size:28px;font-weight:700;color:#c0392b;">{{ stats.critical_today }}</div>
+      <div style="font-size:12px;color:#666;">Critical Today</div>
+    </div>
+    <div class="card stat-card" style="text-align:center;">
+      <div id="stat-pending_alerts" data-value="{{ stats.pending_alerts }}" style="font-size:28px;font-weight:700;color:#8a6714;">{{ stats.pending_alerts }}</div>
+      <div style="font-size:12px;color:#666;">Unacknowledged Alerts</div>
+    </div>
+    <div class="card stat-card" style="text-align:center;">
+      <div id="stat-total_patients" data-value="{{ stats.total_patients }}" style="font-size:28px;font-weight:700;color:#0f6e56;">{{ stats.total_patients }}</div>
+      <div style="font-size:12px;color:#666;">Total Patients</div>
+    </div>
+    <div class="card stat-card" style="text-align:center;">
+      <div id="stat-rejections_this_week" data-value="{{ stats.rejections_this_week }}" style="font-size:28px;font-weight:700;color:#1b3a5c;">{{ stats.rejections_this_week }}</div>
+      <div style="font-size:12px;color:#666;">Rejections (7 days)</div>
+    </div>
+    <a href="{% url 'specimen-risk' %}" class="card stat-card" style="text-align:center;text-decoration:none;">
+      <div id="stat-high_risk_specimens" data-value="{{ stats.high_risk_specimens }}" style="font-size:28px;font-weight:700;color:#c0392b;">{{ stats.high_risk_specimens }}</div>
+      <div style="font-size:12px;color:#666;">🔮 High-Risk Specimens</div>
+    </a>
+  </div>
+
+  <div class="tile-grid" style="margin-bottom:24px;">
+    <a href="{% url 'test-request-list' %}" class="tile"><span class="tile-icon">📥</span>Test Requests</a>
+    <a href="{% url 'specimen-guide-page' %}" class="tile"><span class="tile-icon">🧪</span>Specimen Guide</a>
+    <a href="{% url 'patient_list' %}" class="tile"><span class="tile-icon">👥</span>Patients</a>
+    <a href="{% url 'result-list' %}" class="tile"><span class="tile-icon">📋</span>Results</a>
+    <a href="{% url 'rejection-list' %}" class="tile"><span class="tile-icon">❌</span>Rejections</a>
+    <a href="{% url 'doctor-portal' %}" class="tile"><span class="tile-icon">🩺</span>Doctor Portal</a>
+    <a href="{% url 'tat-dashboard' %}" class="tile"><span class="tile-icon">📊</span>TAT Dashboard</a>
+    <a href="{% url 'specimen-risk' %}" class="tile"><span class="tile-icon">🧠</span>Risk Predictor</a>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0;font-size:16px;color:var(--navy);display:flex;align-items:center;gap:8px;">
+      Recent Activity
+      <span style="width:6px;height:6px;border-radius:50%;background:#2ecc71;display:inline-block;animation:pulse 1.6s infinite;"></span>
+    </h2>
+    <ul id="activity-feed" style="list-style:none;margin:0;padding:0;">
+      <li style="color:#999;font-size:13px;">Loading recent activity…</li>
+    </ul>
+  </div>
+
+  <style>
+    @keyframes pulse { 0%{opacity:1;} 50%{opacity:0.25;} 100%{opacity:1;} }
+    .stat-card > div:first-child { transition: transform 0.25s ease; }
+    .stat-card.flash > div:first-child { transform: scale(1.18); }
+    .activity-item {
+      display:flex; justify-content:space-between; gap:12px;
+      padding:9px 0; border-bottom:1px solid #eee; font-size:13.5px; color:#333;
+    }
+    .activity-item:last-child { border-bottom:none; }
+    .activity-time { color:#999; font-size:12px; white-space:nowrap; }
+    .activity-item.new { animation: highlight 1.6s ease; }
+    @keyframes highlight {
+      0% { background:#eaf7f0; }
+      100% { background:transparent; }
+    }
+  </style>
+
+  <script>
+    (function () {
+      const STATS_URL = "{% url 'dashboard-stats-api' %}";
+      const POLL_MS = 8000;
+      let lastUpdatedAt = Date.now();
+
+      function tickClock() {
+        const npTime = new Date().toLocaleString("en-US", {
+          timeZone: "Asia/Kathmandu",
+          hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true,
+        });
+        document.getElementById("np-clock").textContent = npTime + " NPT";
+
+        const secsAgo = Math.round((Date.now() - lastUpdatedAt) / 1000);
+        const label = secsAgo < 3 ? "just now" : secsAgo + "s ago";
+        document.getElementById("last-updated").textContent = label;
+      }
+      setInterval(tickClock, 1000);
+      tickClock();
+
+      function timeAgo(isoString) {
+        const diffMs = Date.now() - new Date(isoString).getTime();
+        const mins = Math.floor(diffMs / 60000);
+        if (mins < 1) return "just now";
+        if (mins < 60) return mins + "m ago";
+        const hrs = Math.floor(mins / 60);
+        if (hrs < 24) return hrs + "h ago";
+        return Math.floor(hrs / 24) + "d ago";
+      }
+
+      function statusDot(status) {
+        const colors = {
+          CRITICAL: "#c0392b", REJECTED: "#c0392b", ABNORMAL: "#8a6714",
+          NORMAL: "#0f6e56", NEGATIVE: "#0f6e56", POSITIVE: "#c0392b", PENDING: "#999",
+        };
+        const c = colors[status] || "#999";
+        return `<span style="width:7px;height:7px;border-radius:50%;background:${c};display:inline-block;margin-right:8px;"></span>`;
+      }
+
+      function renderActivity(items) {
+        const list = document.getElementById("activity-feed");
+        if (!items.length) {
+          list.innerHTML = '<li style="color:#999;font-size:13px;">No recent activity yet.</li>';
+          return;
+        }
+        list.innerHTML = items.map(item => `
+          <li class="activity-item">
+            <span>${statusDot(item.status)}${item.text}</span>
+            <span class="activity-time">${timeAgo(item.timestamp)}</span>
+          </li>
+        `).join("");
+      }
+
+      function updateStat(key, newValue) {
+        const el = document.getElementById("stat-" + key);
+        if (!el) return;
+        const oldValue = parseInt(el.getAttribute("data-value"), 10);
+        if (oldValue !== newValue) {
+          el.textContent = newValue;
+          el.setAttribute("data-value", newValue);
+          const card = el.closest(".stat-card");
+          card.classList.add("flash");
+          setTimeout(() => card.classList.remove("flash"), 300);
+        }
+      }
+
+      function poll() {
+        fetch(STATS_URL, { headers: { "X-Requested-With": "XMLHttpRequest" } })
+          .then(res => res.ok ? res.json() : Promise.reject(res.status))
+          .then(data => {
+            Object.entries(data.stats).forEach(([key, value]) => updateStat(key, value));
+            renderActivity(data.activity);
+            lastUpdatedAt = Date.now();
+          })
+          .catch(() => { /* silent — keep last known good state */ });
+      }
+
+      poll();
+      setInterval(poll, POLL_MS);
+    })();
+  </script>
+{% endblock %}

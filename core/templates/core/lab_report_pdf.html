@@ -1,0 +1,199 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @page {
+    size: A4;
+    margin: 1.6cm 1.4cm 2.1cm 1.4cm;
+    @frame footer_frame {
+      -pdf-frame-content: footer_content;
+      bottom: 0.6cm; margin-left: 1.4cm; margin-right: 1.4cm; height: 1.4cm;
+    }
+  }
+  body { font-family: Helvetica, Arial, sans-serif; font-size: 10px; color: #222; }
+  table { border-collapse: collapse; width: 100%; }
+
+  /* ---- Header band ---- */
+  .header-table td { vertical-align: middle; padding: 0; }
+  .lab-name { font-size: 20px; font-weight: bold; color: #ffffff; }
+  .lab-tagline { font-size: 9px; color: #cfe0ea; }
+  .header-band { background-color: #1b3a5c; padding: 12px 16px; }
+  .header-contact { color: #eaf2f2; font-size: 8.5px; text-align: right; line-height: 1.6; }
+  .regd-strip { background-color: #12a892; color: #ffffff; font-size: 8px; text-align: right;
+                padding: 3px 16px; }
+
+  /* ---- Patient / meta info panel ---- */
+  .meta-table { margin-top: 10px; border: 1px solid #c7d2d2; }
+  .meta-table td { padding: 5px 10px; font-size: 9.5px; border-bottom: 1px solid #e4eaea; }
+  .meta-label { color: #667; width: 26%; }
+  .meta-value { color: #1b1b1b; font-weight: bold; }
+  .qr-cell { text-align: center; padding: 6px; }
+  .qr-cell img { width: 70px; height: 70px; }
+  .qr-caption { font-size: 6.5px; color: #889; text-align: center; }
+
+  /* ---- Section titles ---- */
+  .section-title { background-color: #eaf2f2; color: #1b3a5c; font-size: 11px; font-weight: bold;
+                    padding: 6px 10px; margin-top: 16px; letter-spacing: 0.4px; }
+
+  /* ---- Results table ---- */
+  .results-table { margin-top: 0; }
+  .results-table th { background-color: #f3f6f6; color: #556; font-size: 8.5px;
+                       text-transform: uppercase; text-align: left; padding: 6px 8px;
+                       border-bottom: 1px solid #c7d2d2; }
+  .results-table td { padding: 6px 8px; font-size: 9.5px; border-bottom: 1px solid #e9eded; }
+  .val-abnormal { color: #c0392b; font-weight: bold; }
+  .flag-tag { color: #c0392b; font-weight: bold; font-size: 9px; padding-left: 4px; }
+  .status-pill { font-size: 8px; padding: 2px 6px; border-radius: 2px; }
+  .status-normal { background-color: #eaf2f2; color: #0f6e56; }
+  .status-abnormal { background-color: #fdf3e3; color: #8a6714; }
+  .status-critical { background-color: #fdecea; color: #c0392b; }
+  .status-pending { background-color: #eee; color: #777; }
+  .status-positive { background-color: #fdecea; color: #c0392b; }
+  .status-negative { background-color: #eaf2f2; color: #0f6e56; }
+  .pending-row td { color: #999; font-style: italic; }
+
+  /* ---- Notes ---- */
+  .notes-box { margin-top: 14px; font-size: 9px; color: #444; line-height: 1.5; }
+  .notes-box b { color: #1b3a5c; }
+
+  /* ---- Signatures ---- */
+  .signoff-table { margin-top: 34px; }
+  .signoff-table td { text-align: center; font-size: 9px; color: #667; padding-top: 30px;
+                       border-top: 1px solid #999; width: 45%; }
+
+  .status-banner { background-color: #fdf3e3; color: #8a6714; font-size: 9px; padding: 6px 10px;
+                    margin-top: 10px; border: 1px solid #f1dfae; }
+
+  #footer_content { font-size: 7px; color: #99a3a3; text-align: center; border-top: 1px solid #ddd;
+                     padding-top: 5px; }
+</style>
+</head>
+<body>
+
+  <div id="footer_content">
+    NOT VALID FOR MEDICO LEGAL PURPOSE &nbsp;|&nbsp; This report was generated electronically by PathTrack &amp; Predict
+    and should be interpreted by a qualified physician in the context of the patient's full clinical picture.
+    &nbsp;|&nbsp; Report ID {{ order.get_report_id }}
+  </div>
+
+  <!-- Letterhead -->
+  <table class="header-table">
+    <tr>
+      <td class="header-band" style="width:60%;">
+        <table><tr>
+          <td style="width:44px;"><img src="{% static 'core/images/pathtrack_logo.png' %}" style="width:38px;height:38px;"></td>
+          <td>
+            <div class="lab-name">PathTrack &amp; Predict</div>
+            <div class="lab-tagline">Lab Specimen &amp; Diagnostic Report</div>
+          </td>
+        </tr></table>
+      </td>
+      <td class="header-band header-contact" style="width:40%;">
+        Kathmandu, Bagmati Province, Nepal<br>
+        +977-1-2345678 &nbsp;|&nbsp; lab@pathtrackpredict.local<br>
+        www.pathtrackpredict.local
+      </td>
+    </tr>
+  </table>
+  <div class="regd-strip">Report ID: {{ order.get_report_id }}</div>
+
+  <!-- Patient + order meta -->
+  <table class="meta-table">
+    <tr>
+      <td class="meta-label">Patient Name</td>
+      <td class="meta-value">{{ patient.first_name }} {{ patient.last_name }}</td>
+      <td class="meta-label">Age / Sex</td>
+      <td class="meta-value">{{ patient.get_age }} yrs / {{ patient.get_gender_display|default:"—" }}</td>
+      <td class="qr-cell" rowspan="5" style="width:90px;">
+        <img src="{{ qr_data_uri }}"><div class="qr-caption">Scan to verify</div>
+      </td>
+    </tr>
+    <tr>
+      <td class="meta-label">MRN</td>
+      <td class="meta-value">{{ patient.mrn }}</td>
+      <td class="meta-label">Referred By</td>
+      <td class="meta-value">Dr. {{ order.ordering_physician.get_full_name|default:order.ordering_physician.username }}</td>
+    </tr>
+    <tr>
+      <td class="meta-label">Order Placed</td>
+      <td class="meta-value">{{ order.created_at|date:"d/m/Y H:i" }}</td>
+      <td class="meta-label">Specimen Collected</td>
+      <td class="meta-value">{{ order.collected_at|date:"d/m/Y H:i"|default:"—" }}</td>
+    </tr>
+    <tr>
+      <td class="meta-label">Report Generated</td>
+      <td class="meta-value">{{ generated_at|date:"d/m/Y H:i" }}</td>
+      <td class="meta-label">Status</td>
+      <td class="meta-value">{% if is_report_ready %}FINALIZED{% else %}IN PROGRESS ({{ resulted }}/{{ total }}){% endif %}</td>
+    </tr>
+    <tr>
+      <td class="meta-label">Contact</td>
+      <td class="meta-value">{{ patient.phone_number|default:"—" }}</td>
+      <td class="meta-label">Address</td>
+      <td class="meta-value">{{ patient.address|default:"—" }}</td>
+    </tr>
+  </table>
+
+  {% if not is_report_ready %}
+    <div class="status-banner">
+      This is a PRELIMINARY report — {{ resulted }} of {{ total }} ordered test(s) have a result logged so far.
+      Values below are final once logged; tests still pending are listed separately below.
+    </div>
+  {% endif %}
+
+  <!-- Results -->
+  <div class="section-title">LABORATORY RESULTS</div>
+  <table class="results-table">
+    <tr>
+      <th style="width:30%;">Test</th>
+      <th style="width:16%;">Value</th>
+      <th style="width:12%;">Unit</th>
+      <th style="width:18%;">Reference Range</th>
+      <th style="width:12%;">Status</th>
+      <th style="width:12%;">Reported</th>
+    </tr>
+    {% for r in results %}
+      <tr>
+        <td>{{ r.test_panel.name }}</td>
+        <td class="{% if r.status == 'ABNORMAL' or r.status == 'CRITICAL' or r.status == 'POSITIVE' %}val-abnormal{% endif %}">
+          {{ r.value }}{% if r.flag %}<span class="flag-tag">{{ r.flag }}</span>{% endif %}
+        </td>
+        <td>{{ r.unit|default:"—" }}</td>
+        <td>{{ r.reference_range|default:"—" }}</td>
+        <td><span class="status-pill status-{{ r.status|lower }}">{{ r.get_status_display }}</span></td>
+        <td>{{ r.reported_at|date:"d/m/Y H:i" }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" style="color:#999;">No results logged yet for this order.</td></tr>
+    {% endfor %}
+    {% for tp in pending_panels %}
+      <tr class="pending-row">
+        <td>{{ tp.name }}</td>
+        <td colspan="3">Awaiting result</td>
+        <td><span class="status-pill status-pending">Pending</span></td>
+        <td>—</td>
+      </tr>
+    {% endfor %}
+  </table>
+
+  <!-- Clinical notes -->
+  <div class="notes-box">
+    <b>Clinical Notes:</b> Results should be correlated with the patient's clinical history and examination
+    findings. Values flagged <b>H</b> (High) or <b>L</b> (Low) fall outside the standard reference range shown
+    above; this does not by itself indicate a diagnosis. Please contact the laboratory promptly if any result
+    appears inconsistent with the clinical picture, or if a repeat/confirmatory test is needed.
+  </div>
+
+  <!-- Sign-off -->
+  <table class="signoff-table">
+    <tr>
+      <td>Lab Technician</td>
+      <td style="width:10%;border-top:none;"></td>
+      <td>Reviewing Physician</td>
+    </tr>
+  </table>
+
+</body>
+</html>

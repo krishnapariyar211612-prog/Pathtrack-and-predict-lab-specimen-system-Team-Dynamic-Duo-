@@ -1,0 +1,36 @@
+{% extends "core/base.html" %}
+{% block title %}Specimen Label — PathTrack{% endblock %}
+{% block content %}
+<style>
+  @media print {
+    .sidebar, .topbar, .no-print { display: none !important; }
+    main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+    body { background: #fff !important; background-image: none !important; }
+  }
+  .label-box {
+    border: 2px dashed #1b3a5c;
+    border-radius: 10px;
+    padding: 24px;
+    max-width: 380px;
+  }
+</style>
+
+<h1>🏷️ Specimen Label</h1>
+<button class="no-print" onclick="window.print()">🖨️ Print Label</button>
+
+<div class="label-box" style="margin-top:16px;">
+  <div style="font-weight:700;font-size:16px;color:#1b3a5c;">{{ patient.first_name }} {{ patient.last_name }}</div>
+  <div style="font-size:13px;color:#555;">MRN: {{ patient.mrn }}</div>
+  <div style="font-size:13px;color:#555;">DOB: {{ patient.date_of_birth }}</div>
+  <hr style="border:none;border-top:1px solid #ddd;margin:12px 0;">
+  {% if order %}
+    <div style="font-size:13px;"><strong>Order #:</strong> {{ order.id }}</div>
+    <div style="font-size:13px;margin-top:4px;"><strong>Tests:</strong>
+      {% for tp in order.test_panels.all %}{{ tp.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+    </div>
+    <div style="font-size:13px;margin-top:4px;"><strong>Collected:</strong> {{ order.collected_at|default:"Not yet collected" }}</div>
+  {% else %}
+    <div style="font-size:13px;color:#888;">No orders yet for this patient.</div>
+  {% endif %}
+</div>
+{% endblock %}

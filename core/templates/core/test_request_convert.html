@@ -1,0 +1,27 @@
+{% extends "core/base.html" %}
+{% block title %}Convert Request — PathTrack & Predict{% endblock %}
+{% block content %}
+<h1>Convert to Patient</h1>
+<div class="card" style="max-width:520px;">
+  <p style="color:#556;font-size:14px;line-height:1.6;">
+    This will create a new patient record for <strong>{{ test_request.full_name }}</strong> using the
+    details they submitted, then take you straight to placing an order. You'll still need to confirm
+    their <strong>date of birth</strong> and any missing details on the patient's Edit page — the public
+    form doesn't collect everything a full record needs.
+  </p>
+  <div class="info-grid" style="margin-bottom:20px;">
+    <div class="info-box"><div class="label">Name</div><div class="value">{{ test_request.full_name }}</div></div>
+    <div class="info-box"><div class="label">Phone</div><div class="value">{{ test_request.phone_number }}</div></div>
+    <div class="info-box"><div class="label">Email</div><div class="value">{{ test_request.email|default:"—" }}</div></div>
+    <div class="info-box"><div class="label">Referred By</div><div class="value">{{ test_request.referred_by|default:"—" }}</div></div>
+  </div>
+  <p style="font-size:13px;color:#667;"><strong>Tests needed:</strong> {{ test_request.tests_needed }}</p>
+  {% if test_request.message %}<p style="font-size:13px;color:#667;"><strong>Notes:</strong> {{ test_request.message }}</p>{% endif %}
+
+  <form method="post" style="margin-top:18px;">
+    {% csrf_token %}
+    <button type="submit">Create Patient &amp; Continue to Order</button>
+    <a href="{% url 'test-request-list' %}"><button type="button" style="background:#999;">Cancel</button></a>
+  </form>
+</div>
+{% endblock %}

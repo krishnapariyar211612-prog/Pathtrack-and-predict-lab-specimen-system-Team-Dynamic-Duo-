@@ -1,0 +1,17 @@
+{% extends "core/base_auth.html" %}
+{% load static %}
+{% block title %}Request Received — PathTrack & Predict{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:40px 16px;">
+  <div style="background:#fff;border-radius:14px;box-shadow:0 4px 24px rgba(0,0,0,0.08);padding:44px 36px;width:100%;max-width:440px;text-align:center;">
+    <div style="font-size:52px;margin-bottom:10px;">✅</div>
+    <h1 style="color:#1b3a5c;font-size:22px;margin-bottom:10px;">Thank you, {{ test_request.full_name }}!</h1>
+    <p style="color:#556;font-size:14px;line-height:1.6;margin-bottom:22px;">
+      We've received your request for <strong>{{ test_request.tests_needed }}</strong>.
+      Our front desk will contact you at <strong>{{ test_request.phone_number }}</strong> shortly
+      to confirm details and schedule your visit.
+    </p>
+    <a href="{% url 'home' %}" style="display:inline-block;background:#0f7a7a;color:#fff;padding:11px 24px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;">Back to Home</a>
+  </div>
+</div>
+{% endblock %}
